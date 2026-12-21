@@ -1,1 +1,125 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sama Ahmed</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#101010;color:white;font-family:Arial,sans-serif}
+header{background:#050505;padding:22px;text-align:center;border-bottom:2px solid #c9a13b}
+.logo{font-size:29px;color:#d9b451;font-weight:bold}
+header p{color:#ddd;margin:8px 0 0}
+.hero{padding:35px 18px;text-align:center;background:linear-gradient(135deg,#292216,#080808)}
+.hero h1{color:#e2bd60;font-size:27px}
+.hero p{color:#eee}
+.search{width:90%;padding:13px;border-radius:10px;border:1px solid #c9a13b;background:#222;color:white}
+h2{color:#e2bd60;text-align:center;margin-top:30px}
+.categories{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;padding:15px}
+.category{background:#202020;border:1px solid #9d7b2d;border-radius:12px;padding:18px;text-align:center;font-size:17px}
+.products{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;padding:14px}
+.product{background:#202020;border-radius:12px;overflow:hidden;border:1px solid #554522;text-align:center;padding-bottom:14px}
+.product .pic{font-size:55px;padding:22px;background:#29251c}
+.product h3{font-size:16px}
+.price{color:#e6bd52;font-weight:bold}
+button{background:#c9a13b;color:#111;border:0;padding:10px 15px;border-radius:8px;font-weight:bold}
+.cart{margin:18px;background:#242424;padding:18px;border-radius:12px;text-align:center}
+footer{text-align:center;padding:25px;color:#c9a13b;border-top:1px solid #80672d}
+</style>
+</head>
+<body>
+<header>
+<div class="logo">♛ SAMA AHMED</div>
+<p>أناقتك تبدأ من هنا</p>
+</header>
 
+<section class="hero">
+<h1>مرحباً بك في متجر سما أحمد</h1>
+<p>كل ما يخص الأناقة والجمال في مكان واحد</p>
+<input class="search" id="search" placeholder="ابحث عن منتج..." oninput="searchProducts()">
+</section>
+
+<h2>أقسام المتجر</h2>
+<div class="categories">
+<div class="category">👔 ملابس رجالية</div>
+<div class="category">👗 ملابس نسائية</div>
+<div class="category">👟 أحذية ونعال</div>
+<div class="category">🕶️ نظارات</div>
+<div class="category">🌹 عطور</div>
+<div class="category">⌚ ساعات</div>
+<div class="category">👜 حقائب</div>
+<div class="category">💍 إكسسوارات</div>
+</div>
+
+<h2>منتجات المتجر</h2>
+<div class="products" id="products">
+<div class="product">
+<div class="pic">👔</div>
+<h3>ملابس رجالية</h3>
+<div class="price">السعر يحدد عند الإضافة</div>
+<button onclick="add('ملابس رجالية')">أضف للسلة</button>
+</div>
+<div class="product">
+<div class="pic">👗</div>
+<h3>ملابس نسائية</h3>
+<div class="price">السعر يحدد عند الإضافة</div>
+<button onclick="add('ملابس نسائية')">أضف للسلة</button>
+</div>
+<div class="product">
+<div class="pic">👟</div>
+<h3>أحذية</h3>
+<div class="price">السعر يحدد عند الإضافة</div>
+<button onclick="add('أحذية')">أضف للسلة</button>
+</div>
+<div class="product">
+<div class="pic">🌹</div>
+<h3>عطور</h3>
+<div class="price">السعر يحدد عند الإضافة</div>
+<button onclick="add('عطور')">أضف للسلة</button>
+</div>
+<div class="product">
+<div class="pic">🕶️</div>
+<h3>نظارات</h3>
+<div class="price">السعر يحدد عند الإضافة</div>
+<button onclick="add('نظارات')">أضف للسلة</button>
+</div>
+<div class="product">
+<div class="pic">⌚</div>
+<h3>ساعات</h3>
+<div class="price">السعر يحدد عند الإضافة</div>
+<button onclick="add('ساعات')">أضف للسلة</button>
+</div>
+</div>
+
+<div class="cart">
+<h2>🛒 سلة المشتريات</h2>
+<p id="items">السلة فارغة</p>
+<button onclick="order()">إرسال الطلب عبر واتساب</button>
+</div>
+
+<footer>
+♛ SAMA AHMED ♛
+<p>شكراً لثقتكم بنا</p>
+</footer>
+
+<script>
+let cart=[];
+function add(name){
+cart.push(name);
+document.getElementById('items').innerText=
+cart.join(' - ');
+}
+function order(){
+if(!cart.length){alert('السلة فارغة');return;}
+let msg='طلب جديد من متجر Sama Ahmed:%0A'+cart.join('%0A');
+window.open('https://wa.me/9647722633634?text='+msg,'_blank');
+}
+function searchProducts(){
+let q=document.getElementById('search').value;
+document.querySelectorAll('.product').forEach(p=>{
+p.style.display=p.innerText.includes(q)?'block':'none';
+});
+}
+</script>
+</body>
+</html>
