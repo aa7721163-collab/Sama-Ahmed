@@ -3,21 +3,27 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Sama Ahmed</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sama Ahmed Store</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#111;color:#fff;font-family:Arial,sans-serif}
-header{background:#000;text-align:center;padding:25px;border-bottom:2px solid #d4af37}
-h1{color:#d4af37;margin:0;font-size:30px}
-header p{color:#ddd}
-.hero{text-align:center;padding:45px 15px;background:linear-gradient(135deg,#222,#000)}
-.hero h2{color:#d4af37;font-size:27px}
-button{background:#d4af37;color:#000;border:0;padding:12px 22px;border-radius:8px;font-weight:bold}
-.categories{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;padding:18px}
-.category{background:#222;border:1px solid #b89535;padding:25px 8px;text-align:center;border-radius:12px;color:#d4af37;font-size:18px}
-h3{text-align:center;color:#d4af37}
-footer{text-align:center;padding:25px;color:#d4af37}
+body{margin:0;background:#111;color:white;font-family:Arial}
+header{text-align:center;background:#000;padding:24px;border-bottom:2px solid #d4af37}
+header h1{color:#d4af37;margin:0;font-size:30px}
+.hero{text-align:center;padding:40px 15px;background:linear-gradient(135deg,#333,#000)}
+.hero h2{color:#d4af37}
+button{background:#d4af37;color:#111;padding:11px 18px;border:0;border-radius:7px;font-weight:bold}
+nav{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;padding:15px}
+main{max-width:950px;margin:auto;padding:12px}
+h2{text-align:center;color:#d4af37}
+.products{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.product{background:#222;border:1px solid #a88732;border-radius:10px;padding:12px;text-align:center}
+.photo{font-size:55px;padding:18px;background:#181818;border-radius:8px}
+.product h3{font-size:16px}
+.price{color:#e5c35c;margin:10px;font-weight:bold}
+.cart{background:#222;border:1px solid #d4af37;border-radius:10px;padding:15px;margin-top:20px}
+footer{text-align:center;color:#d4af37;padding:25px}
+@media(min-width:650px){.products{grid-template-columns:repeat(3,1fr)}}
 </style>
 </head>
 <body>
@@ -25,20 +31,150 @@ footer{text-align:center;padding:25px;color:#d4af37}
 <h1>SAMA AHMED</h1>
 <p>أناقتك تبدأ من هنا ✨</p>
 </header>
+
 <section class="hero">
-<h2>مرحباً بكم في متجرنا</h2>
-<p>كل ما تحتاجه من الأناقة والجمال في مكان واحد</p>
-<button onclick="document.getElementById('categories').scrollIntoView()">تسوق الآن</button>
+<h2>مرحباً بكم في عالم الأناقة</h2>
+<p>ملابس وأحذية وعطور ونظارات وإكسسوارات</p>
+<button onclick="document.getElementById('products').scrollIntoView()">تسوق الآن</button>
 </section>
-<h3>أقسام المتجر</h3>
-<section class="categories" id="categories">
-<div class="category">👔 الملابس</div>
-<div class="category">👟 الأحذية</div>
-<div class="category">🕶️ النظارات</div>
-<div class="category">🌹 العطور</div>
-<div class="category">⌚ الإكسسوارات</div>
-<div class="category">✨ مستلزمات الأناقة</div>
-</section>
-<footer>© SAMA AHMED 2026</footer>
+
+<nav>
+<button onclick="filterProducts('الكل')">الكل</button>
+<button onclick="filterProducts('ملابس')">ملابس</button>
+<button onclick="filterProducts('أحذية')">أحذية</button>
+<button onclick="filterProducts('نظارات')">نظارات</button>
+<button onclick="filterProducts('عطور')">عطور</button>
+<button onclick="filterProducts('إكسسوارات')">إكسسوارات</button>
+</nav>
+
+<main>
+<h2 id="products">منتجات المتجر</h2>
+<div class="products" id="productList"></div>
+
+<div class="cart">
+<h2>🛒 سلة المشتريات</h2>
+<div id="cartItems">السلة فارغة</div>
+<p>المجموع: <span id="total">0</span> دينار عراقي</p>
+<button onclick="showCheckout()">إتمام الطلب</button>
+</div>
+</main>
+
+<footer>© 2026 SAMA AHMED</footer>
+
+<script>
+const products=[
+{id:1,name:"قميص رجالي",cat:"ملابس",price:25000,icon:"👔"},
+{id:2,name:"تيشيرت عصري",cat:"ملابس",price:15000,icon:"👕"},
+{id:3,name:"جاكيت أنيق",cat:"ملابس",price:45000,icon:"🧥"},
+{id:4,name:"حذاء رياضي",cat:"أحذية",price:35000,icon:"👟"},
+{id:5,name:"حذاء رسمي",cat:"أحذية",price:40000,icon:"👞"},
+{id:6,name:"حذاء نسائي",cat:"أحذية",price:30000,icon:"👠"},
+{id:7,name:"نظارة شمسية",cat:"نظارات",price:20000,icon:"🕶️"},
+{id:8,name:"نظارة عصرية",cat:"نظارات",price:25000,icon:"👓"},
+{id:9,name:"عطر فاخر",cat:"عطور",price:30000,icon:"🌹"},
+{id:10,name:"عطر رجالي",cat:"عطور",price:35000,icon:"🧴"},
+{id:11,name:"ساعة يد",cat:"إكسسوارات",price:40000,icon:"⌚"},
+{id:12,name:"حقيبة أنيقة",cat:"إكسسوارات",price:30000,icon:"👜"}
+];
+
+let cart=[];
+
+function money(n){return n.toLocaleString("en-US")}
+
+function renderProducts(category="الكل"){
+const list=document.getElementById("productList");
+list.innerHTML="";
+products.filter(p=>category==="الكل"||p.cat===category).forEach(p=>{
+const card=document.createElement("div");
+card.className="product";
+card.innerHTML="<div class='photo'>"+p.icon+"</div><h3>"+p.name+"</h3><div class='price'>"+money(p.price)+" دينار</div><button onclick='addToCart("+p.id+")'>إضافة إلى السلة</button>";
+list.appendChild(card);
+});
+}
+
+function filterProducts(cat){renderProducts(cat)}
+
+function addToCart(id){
+const p=products.find(x=>x.id===id);
+const old=cart.find(x=>x.id===id);
+if(old)old.qty++;
+else cart.push({...p,qty:1});
+renderCart();
+}
+
+function renderCart(){
+const box=document.getElementById("cartItems");
+box.innerHTML="";
+cart.forEach(item=>{
+const row=document.createElement("p");
+row.textContent=item.name+" × "+item.qty+" - "+money(item.price*item.qty)+" دينار";
+const remove=document.createElement("button");
+remove.textContent="حذف";
+remove.onclick=()=>{cart=cart.filter(x=>x.id!==item.id);renderCart()};
+row.appendChild(remove);
+box.appendChild(row);
+});
+if(cart.length===0)box.textContent="السلة فارغة";
+document.getElementById("total").textContent=money(cart.reduce((s,x)=>s+x.price*x.qty,0));
+}
+
+renderProducts();
+renderCart();
+</script>
 </body>
 </html>
+
+function showCheckout(){
+  if(cart.length===0){
+    alert("أضف منتجاً إلى السلة أولاً");
+    return;
+  }
+  document.getElementById("checkout").style.display="block";
+  document.getElementById("checkout").scrollIntoView();
+}
+
+function escapeText(value){
+  return String(value).replace(/[&<>"']/g,c=>({
+    "&":"&amp;","<":"&lt;",">":"&gt;",
+    '"':"&quot;","'":"&#39;"
+  })[c]);
+}
+
+const form=document.getElementById("orderForm");
+
+form.addEventListener("submit",function(e){
+  e.preventDefault();
+
+  if(cart.length===0){
+    alert("السلة فارغة");
+    return;
+  }
+
+  const name=document.getElementById("customer").value;
+  const phone=document.getElementById("phone").value;
+  const governorate=document.getElementById("governorate").value;
+  const address=document.getElementById("address").value;
+
+  const total=cart.reduce((s,x)=>s+x.price*x.qty,0);
+
+  const details=cart.map(x=>
+    x.name+" × "+x.qty
+  ).join("، ");
+
+  document.getElementById("confirmation").innerHTML=
+    "<h3 style='color:#d4af37'>مراجعة الطلب التجريبي</h3>"+
+    "<p>الاسم: "+escapeText(name)+"</p>"+
+    "<p>الهاتف: "+escapeText(phone)+"</p>"+
+    "<p>المحافظة: "+escapeText(governorate)+"</p>"+
+    "<p>العنوان: "+escapeText(address)+"</p>"+
+    "<p>المنتجات: "+escapeText(details)+"</p>"+
+    "<p>المجموع: "+money(total)+" دينار عراقي</p>"+
+    "<p>طريقة الدفع: عند الاستلام</p>"+
+    "<p>هذه مراجعة تجريبية فقط، لم يُرسل أي طلب حقيقي.</p>";
+
+  cart=[];
+  renderCart();
+});
+
+renderProducts();
+renderCart();
