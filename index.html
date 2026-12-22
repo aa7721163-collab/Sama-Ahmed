@@ -3,83 +3,42 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Sama Ahmed Admin</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sama Ahmed</title>
 <style>
-body{margin:0;background:#101010;color:white;font-family:Arial}
-header{background:#050505;padding:22px;text-align:center;border-bottom:2px solid #c9a13b}
-h1,h2{color:#e2bd60}
-main{padding:15px;max-width:600px;margin:auto}
-.card{background:#222;padding:16px;margin:12px 0;border:1px solid #80672d;border-radius:12px}
-input{width:100%;padding:12px;margin:7px 0;box-sizing:border-box;background:#111;color:white;border:1px solid #a98a3c;border-radius:8px}
-button{background:#c9a13b;color:#111;border:0;padding:11px;border-radius:8px;font-weight:bold;margin:5px}
-.item{padding:12px;border-bottom:1px solid #555}
-.gold{color:#e2bd60}
+*{box-sizing:border-box}
+body{margin:0;background:#111;color:#fff;font-family:Arial,sans-serif}
+header{background:#000;text-align:center;padding:25px;border-bottom:2px solid #d4af37}
+h1{color:#d4af37;margin:0;font-size:30px}
+header p{color:#ddd}
+.hero{text-align:center;padding:45px 15px;background:linear-gradient(135deg,#222,#000)}
+.hero h2{color:#d4af37;font-size:27px}
+button{background:#d4af37;color:#000;border:0;padding:12px 22px;border-radius:8px;font-weight:bold}
+.categories{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;padding:18px}
+.category{background:#222;border:1px solid #b89535;padding:25px 8px;text-align:center;border-radius:12px;color:#d4af37;font-size:18px}
+h3{text-align:center;color:#d4af37}
+footer{text-align:center;padding:25px;color:#d4af37}
 </style>
 </head>
 <body>
 <header>
-<h1>♛ SAMA AHMED ♛</h1>
-<p>لوحة إدارة المتجر</p>
+<h1>SAMA AHMED</h1>
+<p>أناقتك تبدأ من هنا ✨</p>
 </header>
-<main>
-<div class="card">
-<h2>إضافة منتج</h2>
-<input id="name" placeholder="اسم المنتج">
-<input id="price" type="number" placeholder="السعر بالدينار العراقي">
-<input id="category" placeholder="القسم">
-<button onclick="addProduct()">إضافة المنتج</button>
-</div>
-
-<div class="card">
-<h2>المنتجات</h2>
-<div id="products"></div>
-</div>
-
-<div class="card">
-<h2>إحصائيات تجريبية</h2>
-<p>عدد المنتجات: <span id="count" class="gold">0</span></p>
-<p>هذه لوحة تجريبية محلية.</p>
-</div>
-</main>
-<script>
-let products=JSON.parse(localStorage.getItem("samaProducts")||"[]");
-function save(){
-localStorage.setItem("samaProducts",JSON.stringify(products));
-render();
-}
-function addProduct(){
-let name=document.getElementById("name").value.trim();
-let price=Number(document.getElementById("price").value);
-let category=document.getElementById("category").value.trim();
-if(!name||price<=0||!category){
-alert("أكمل بيانات المنتج");
-return;
-}
-products.push({name,price,category});
-save();
-document.getElementById("name").value="";
-document.getElementById("price").value="";
-document.getElementById("category").value="";
-}
-function removeProduct(i){
-if(confirm("هل تريد حذف المنتج؟")){
-products.splice(i,1);
-save();
-}
-}
-function render(){
-document.getElementById("count").textContent=products.length;
-document.getElementById("products").innerHTML=
-products.map((p,i)=>`
-<div class="item">
-<strong>${p.name}</strong><br>
-<span class="gold">${p.price.toLocaleString("en-US")} د.ع</span><br>
-${p.category}<br>
-<button onclick="removeProduct(${i})">حذف</button>
-</div>`).join("")||"لا توجد منتجات بعد";
-}
-render();
-</script>
+<section class="hero">
+<h2>مرحباً بكم في متجرنا</h2>
+<p>كل ما تحتاجه من الأناقة والجمال في مكان واحد</p>
+<button onclick="document.getElementById('categories').scrollIntoView()">تسوق الآن</button>
+</section>
+<h3>أقسام المتجر</h3>
+<section class="categories" id="categories">
+<div class="category">👔 الملابس</div>
+<div class="category">👟 الأحذية</div>
+<div class="category">🕶️ النظارات</div>
+<div class="category">🌹 العطور</div>
+<div class="category">⌚ الإكسسوارات</div>
+<div class="category">✨ مستلزمات الأناقة</div>
+</section>
+<footer>© SAMA AHMED 2026</footer>
 </body>
 </html>
