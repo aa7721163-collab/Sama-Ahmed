@@ -218,3 +218,15 @@ renderCart();
 </script>
 </body>
 </html>
+<script>
+function showCheckout() {
+    const checkout = document.getElementById("checkout");
+
+    if (checkout) {
+        checkout.style.display = "block";
+        checkout.scrollIntoView({behavior: "smooth"});
+    } else {
+        alert("صفحة إكمال الطلب غير موجودة");
+    }
+}
+</script>
