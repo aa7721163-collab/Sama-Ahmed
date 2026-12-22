@@ -1,5 +1,4 @@
 
-
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -13,76 +12,216 @@ h1,h2{color:#e2bd60}
 main{padding:15px;max-width:600px;margin:auto}
 .card{background:#222;padding:16px;margin:12px 0;border:1px solid #80672d;border-radius:12px}
 input{width:100%;padding:12px;margin:7px 0;box-sizing:border-box;background:#111;color:white;border:1px solid #a98a3c;border-radius:8px}
-button{background:#c9a13b;color:#111;border:0;padding:11px;border-radius:8px;font-weight:bold;margin:5px}
+button{background:#c9a13b;color:#111;border:0;padding:11px;border-radius:8px;font-weight:bold;margin:5px;cursor:pointer}
 .item{padding:12px;border-bottom:1px solid #555}
 .gold{color:#e2bd60}
+.hidden{display:none}
 </style>
 </head>
 <body>
+
 <header>
 <h1>♛ SAMA AHMED ♛</h1>
 <p>لوحة إدارة المتجر</p>
 </header>
+
 <main>
+<div class="card" id="loginBox">
+<h2>دخول المدير</h2>
+<input id="email" type="email" placeholder="البريد الإلكتروني">
+<input id="password" type="password" placeholder="كلمة المرور">
+<button id="loginBtn">دخول</button>
+<p id="loginMessage"></p>
+</div>
+
+<div id="adminPanel" class="hidden">
+
 <div class="card">
 <h2>إضافة منتج</h2>
 <input id="name" placeholder="اسم المنتج">
 <input id="price" type="number" placeholder="السعر بالدينار العراقي">
 <input id="category" placeholder="القسم">
-<button onclick="addProduct()">إضافة المنتج</button>
+<button id="addBtn">إضافة المنتج</button>
+<p id="message"></p>
 </div>
 
 <div class="card">
 <h2>المنتجات</h2>
-<div id="products"></div>
+<div id="products">جار تحميل المنتجات...</div>
+<p>عدد المنتجات: <span id="count" class="gold">0</span></p>
 </div>
 
-<div class="card">
-<h2>إحصائيات تجريبية</h2>
-<p>عدد المنتجات: <span id="count" class="gold">0</span></p>
-<p>هذه لوحة تجريبية محلية.</p>
+<button id="logoutBtn">تسجيل الخروج</button>
 </div>
 </main>
-<script>
-let products=JSON.parse(localStorage.getItem("samaProducts")||"[]");
-function save(){
-localStorage.setItem("samaProducts",JSON.stringify(products));
-render();
-}
-function addProduct(){
-let name=document.getElementById("name").value.trim();
-let price=Number(document.getElementById("price").value);
-let category=document.getElementById("category").value.trim();
-if(!name||price<=0||!category){
-alert("أكمل بيانات المنتج");
+
+<script type="module">
+import { initializeApp }
+from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+
+import {
+getAuth,
+signInWithEmailAndPassword,
+onAuthStateChanged,
+signOut
+} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
+
+import {
+getFirestore,
+collection,
+addDoc,
+getDocs,
+deleteDoc,
+doc,
+serverTimestamp
+} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+
+const firebaseConfig = {
+apiKey: "AIzaSyA1BlAuv7aQTnuGmgUMPKDEGF8l8RWXOtc",
+authDomain: "sama-ahmed.firebaseapp.com",
+projectId: "sama-ahmed",
+storageBucket: "sama-ahmed.firebasestorage.app",
+messagingSenderId: "357360807093",
+appId: "1:357360807093:web:5b52355e5212edccad22fc",
+measurementId: "G-L6MNT00TKP"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+
+const ADMIN_UID = "vjmpMo0D2TSNFlNE4LqLIUyDfvV2";
+
+const loginBox = document.getElementById("loginBox");
+const adminPanel = document.getElementById("adminPanel");
+
+document.getElementById("loginBtn").addEventListener("click", async () => {
+const email = document.getElementById("email").value.trim();
+const password = document.getElementById("password").value;
+const msg = document.getElementById("loginMessage");
+
+if (!email || !password) {
+msg.textContent = "أدخل البريد الإلكتروني وكلمة المرور";
 return;
 }
-products.push({name,price,category});
-save();
-document.getElementById("name").value="";
-document.getElementById("price").value="";
-document.getElementById("category").value="";
+
+msg.textContent = "جار تسجيل الدخول...";
+
+try {
+await signInWithEmailAndPassword(auth, email, password);
+} catch (error) {
+msg.textContent = "تعذر الدخول. تأكد من البريد وكلمة المرور.";
 }
-function removeProduct(i){
-if(confirm("هل تريد حذف المنتج؟")){
-products.splice(i,1);
-save();
+});
+
+onAuthStateChanged(auth, async (user) => {
+if (user && user.uid === ADMIN_UID) {
+loginBox.classList.add("hidden");
+adminPanel.classList.remove("hidden");
+await renderProducts();
+} else {
+adminPanel.classList.add("hidden");
+loginBox.classList.remove("hidden");
+
+if (user) {
+await signOut(auth);
+document.getElementById("loginMessage").textContent =
+"هذا الحساب غير مخوّل لإدارة المتجر";
 }
 }
-function render(){
-document.getElementById("count").textContent=products.length;
-document.getElementById("products").innerHTML=
-products.map((p,i)=>`
+});
+
+document.getElementById("addBtn").addEventListener("click", addProduct);
+
+async function addProduct() {
+const name = document.getElementById("name").value.trim();
+const price = Number(document.getElementById("price").value);
+const category = document.getElementById("category").value.trim();
+const msg = document.getElementById("message");
+
+if (!name || price <= 0 || !category) {
+msg.textContent = "أكمل بيانات المنتج";
+return;
+}
+
+msg.textContent = "جار إضافة المنتج...";
+
+try {
+await addDoc(collection(db, "products"), {
+name,
+price,
+category,
+createdAt: serverTimestamp()
+});
+
+document.getElementById("name").value = "";
+document.getElementById("price").value = "";
+document.getElementById("category").value = "";
+
+msg.textContent = "تمت إضافة المنتج إلى قاعدة البيانات";
+await renderProducts();
+} catch (error) {
+msg.textContent = "حدث خطأ أثناء الإضافة: " + error.message;
+}
+}
+
+async function removeProduct(id) {
+if (!confirm("هل تريد حذف المنتج؟")) return;
+
+try {
+await deleteDoc(doc(db, "products", id));
+await renderProducts();
+} catch (error) {
+alert("تعذر حذف المنتج: " + error.message);
+}
+}
+
+function escapeText(value) {
+return String(value).replace(/[&<>"']/g, c => ({
+"&":"&amp;",
+"<":"&lt;",
+">":"&gt;",
+'"':"&quot;",
+"'":"&#39;"
+}[c]));
+}
+
+async function renderProducts() {
+const area = document.getElementById("products");
+area.textContent = "جار تحميل المنتجات...";
+
+try {
+const snapshot = await getDocs(collection(db, "products"));
+document.getElementById("count").textContent = snapshot.size;
+
+if (snapshot.empty) {
+area.textContent = "لا توجد منتجات بعد";
+return;
+}
+
+area.innerHTML = snapshot.docs.map(item => {
+const p = item.data();
+return `
 <div class="item">
-<strong>${p.name}</strong><br>
-<span class="gold">${p.price.toLocaleString("en-US")} د.ع</span><br>
-${p.category}<br>
-<button onclick="removeProduct(${i})">حذف</button>
-</div>`).join("")||"لا توجد منتجات بعد";
+<strong>${escapeText(p.name)}</strong><br>
+<span class="gold">${Number(p.price).toLocaleString("en-US")} د.ع</span><br>
+${escapeText(p.category)}
+<br>
+<button data-delete="${item.id}">حذف</button>
+</div>`;
+}).join("");
+
+area.querySelectorAll("[data-delete]").forEach(button => {
+button.addEventListener("click", () => removeProduct(button.dataset.delete));
+});
+
+} catch (error) {
+area.textContent = "تعذر تحميل المنتجات: " + error.message;
 }
-render();
+}
+
+document.getElementById("logoutBtn").addEventListener("click", () => signOut(auth));
 </script>
+
 </body>
 </html>
-اضغط دخو
-/admin.html
